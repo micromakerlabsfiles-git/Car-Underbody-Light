@@ -1,8 +1,0 @@
-[
-    {
-        "command": "C:\\Users\\micro\\.platformio\\packages\\toolchain-riscv\\bin\\riscv32-wch-elf-gcc.exe -o .pio\\build\\genericCH32V003F4P6\\FrameworkCh32fun\\ch32fun.o -c -std=gnu11 -Os -g -Wall -msmall-data-limit=0 -msave-restore -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -fno-common -Wunused -Wuninitialized -Wno-comment -march=rv32ecxw -mabi=ilp32e -static-libgcc -nostdlib -flto -DPLATFORMIO=60200 -DCH32V003F4 -DCH32V00X -DCH32V003 -DSYSCLK_FREQ_48MHz_HSI=48000000 -DSYSCLK_FREQ_48MHZ_HSI=48000000 -D__PIO_BUILD_CH32V003FUN__ -D__PIO_BUILD_CH32FUN__ -DTARGET_MCU=CH32V003 -DMCU_PACKAGE=1 -DTARGET_MCU_LD=0 -IC:\\Users\\micro\\.platformio\\packages\\framework-ch32v003fun\\ch32fun -IC:\\Users\\micro\\.platformio\\packages\\framework-ch32v003fun\\extralibs -Isrc -Iinclude C:\\Users\\micro\\.platformio\\packages\\framework-ch32v003fun\\ch32fun\\ch32fun.c",
-        "directory": "C:\\Users\\micro\\OneDrive\\Documents\\PlatformIO\\Projects\\underbody",
-        "file": "C:\\Users\\micro\\.platformio\\packages\\framework-ch32v003fun\\ch32fun\\ch32fun.c",
-        "output": ".pio\\build\\genericCH32V003F4P6\\FrameworkCh32fun\\ch32fun.o"
-    }
-]
