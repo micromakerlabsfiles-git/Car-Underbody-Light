@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Smart Underbody — Simulator & Setup Guide | Micromaker Labs</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --card-border: #232c3d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #22c55e;
+      --oled-bg: #050a14;
+      --oled-fg: #7dd3fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 0.96rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Car Underbody Visualizer */
+    .car-stage {
+      background: radial-gradient(circle at center, #161d2b 0%, #070a0f 80%);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .strip-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .led-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .led {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1b2230;
+      border: 1px solid #2b3548;
+      transition: background-color 0.04s linear, box-shadow 0.04s linear;
+    }
+
+    .car-body {
+      width: 100%;
+      max-width: 440px;
+      height: 74px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #1f2937, #111827);
+      border: 2px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .car-body span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.1em;
+    }
+
+    .underlight-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .underlight-wrap small {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .led.underlight {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* OLED 128x64 Simulator */
+    .oled-bezel {
+      background: #020408;
+      border: 4px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: "Courier New", Courier, monospace;
+      color: var(--oled-fg);
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12);
+      user-select: none;
+    }
+
+    .oled-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .oled-gauges {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .oled-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .oled-bar-track {
+      flex: 1;
+      height: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .oled-cell {
+      background: transparent;
+      transition: background-color 0.04s;
+    }
+
+    .oled-cell.on {
+      background: var(--oled-fg);
+    }
+
+    .oled-pills {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      flex: 1;
+      text-align: center;
+      font-size: 0.72rem;
+      padding: 2px 0;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 3px;
+      opacity: 0.45;
+    }
+
+    .pill.active {
+      background: var(--oled-fg);
+      color: #020408;
+      font-weight: 800;
+      opacity: 1;
+    }
+
+    .oled-legend {
+      font-size: 0.7rem;
+      text-align: center;
+      opacity: 0.75;
+      border-top: 1px solid rgba(125, 211, 252, 0.2);
+      padding-top: 5px;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .ctrl-btn {
+      background: #1b2230;
+      color: var(--text);
+      border: 1px solid #2e3a50;
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ctrl-btn small {
+      font-weight: 400;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active-amber { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fcd34d; }
+    .ctrl-btn.active-red { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fca5a5; }
+    .ctrl-btn.active-white { background: rgba(226, 232, 240, 0.18); border-color: #e2e8f0; color: #ffffff; }
+    .ctrl-btn.active-blue { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+
+    .ctrl-btn.full { grid-column: span 2; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Tables & Code */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    code {
+      background: #0d1117;
+      border: 1px solid #263042;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.84rem;
+      color: #7dd3fc;
+    }
+
+    pre {
+      background: #0d1117;
+      border: 1px solid #263042;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    pre code {
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+
+    .note-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    .warn-box {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--amber);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Micromaker Labs • CH32V003</div>
+      <h1>Car Smart Underbody — Simulator & Setup Guide</h1>
+      <p>
+        Interactive browser simulator and build documentation for the 5-mode WS2812B car underbody controller
+        (Running, Indicator, Brake, Reverse, Hazard + Combined Signals) built on the WCH CH32V003.
+      </p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sim')">Interactive Simulator</button>
+      <button class="tab-btn" onclick="switchTab('setup')">Hardware & Pinout</button>
+      <button class="tab-btn" onclick="switchTab('flash')">Build, Tuning & Car Wiring</button>
+    </div>
+
+    <!-- TAB 1: SIMULATOR -->
+    <section id="tab-sim" class="tab-panel active">
+      <div class="sim-grid">
+        <!-- Left: Car Underbody Strips -->
+        <div class="card">
+          <h2>
+            <span>Live Underbody LED Strips</span>
+            <span id="status-badge" style="font-size:0.8rem; color:var(--accent);">RUN: BREATHE</span>
+          </h2>
+
+          <div class="car-stage">
+            <div class="strip-label">
+              <span>Left Strip (PD0 — 11 LEDs)</span>
+              <span>Outward Sweep ←</span>
+            </div>
+            <div id="strip-left" class="led-row"></div>
+
+            <div class="car-body">
+              <span>REAR</span>
+              <div class="underlight-wrap">
+                <div id="led-under" class="led underlight"></div>
+                <small>Underlight (PA1)</small>
+              </div>
+              <span>FRONT</span>
+            </div>
+
+            <div id="strip-right" class="led-row"></div>
+            <div class="strip-label">
+              <span>Right Strip (PA2 — 11 LEDs)</span>
+              <span>Outward Sweep →</span>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <strong>Try Combined Signals:</strong> Turn on <strong>Brake</strong> or <strong>Reverse</strong> and then click <strong>Left / Right Indicator</strong>. The turning side sweeps amber while the opposite side holds solid red or white—just like the CH32V003 firmware.
+          </div>
+        </div>
+
+        <!-- Right: OLED + Rotary Encoder Controls -->
+        <div class="card">
+          <h2>128×64 OLED Dashboard & Controls</h2>
+
+          <div class="oled-bezel">
+            <div class="oled-header">
+              <span id="oled-arrow-l"> </span>
+              <span id="oled-title">RUN: BREATHE</span>
+              <span id="oled-arrow-r"> </span>
+            </div>
+            <div class="oled-gauges">
+              <div class="oled-bar-row">
+                <span>L</span>
+                <div id="oled-bar-l" class="oled-bar-track"></div>
+              </div>
+              <div class="oled-bar-row">
+                <span>R</span>
+                <div id="oled-bar-r" class="oled-bar-track"></div>
+              </div>
+            </div>
+            <div class="oled-pills">
+              <div id="pill-rn" class="pill active">RN</div>
+              <div id="pill-in" class="pill">IN</div>
+              <div id="pill-hz" class="pill">HZ</div>
+              <div id="pill-bk" class="pill">BK</div>
+              <div id="pill-rv" class="pill">RV</div>
+            </div>
+            <div class="oled-legend">TRN:IN   1:BK   2:RV   H:HZ</div>
+          </div>
+
+          <div class="controls-grid">
+            <button id="btn-left" class="ctrl-btn" onclick="turnEncoder(-1)">
+              ◀ Left Indicator
+              <small>Encoder CCW (PD2/PD3)</small>
+            </button>
+            <button id="btn-right" class="ctrl-btn" onclick="turnEncoder(1)">
+              Right Indicator ▶
+              <small>Encoder CW (PD2/PD3)</small>
+            </button>
+            <button id="btn-brake" class="ctrl-btn" onclick="toggleBrake()">
+              Brake (Red)
+              <small>Short Press (PC3)</small>
+            </button>
+            <button id="btn-reverse" class="ctrl-btn" onclick="toggleReverse()">
+              Reverse (White)
+              <small>Double Press (PC3)</small>
+            </button>
+            <button id="btn-hazard" class="ctrl-btn full" onclick="toggleHazard()">
+              ▲ Hazard Flashers (Yellow)
+              <small>Long Press ≥ 600ms (PC3)</small>
+            </button>
+          </div>
+
+          <div class="toggle-row">
+            <label style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="chk-sound" checked />
+              Buzzer Relay Clicks (PC4)
+            </label>
+            <button class="tab-btn" style="padding:5px 12px; font-size:0.78rem;" onclick="resetAll()">Reset to Running</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HARDWARE & PINOUT -->
+    <section id="tab-setup" class="tab-panel">
+      <div class="card">
+        <h2>CH32V003 Hardware & Pinout</h2>
+        <p style="color:var(--muted); margin-bottom:10px;">
+          Target MCU: <code>genericCH32V003F4P6</code> (48 MHz HSI + PLL, 1112 B RAM / 6880 B Flash).
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Peripheral</th>
+              <th>Signal</th>
+              <th>MCU Pin</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>WS2812B Strip 1 — Left (11 LEDs)</td>
+              <td>Data In</td>
+              <td><code>PD0</code></td>
+              <td><code>GRB</code> byte order</td>
+            </tr>
+            <tr>
+              <td>WS2812B Strip 2 — Right (11 LEDs)</td>
+              <td>Data In</td>
+              <td><code>PA2</code></td>
+              <td><code>GRB</code> byte order</td>
+            </tr>
+            <tr>
+              <td>Under Light WS2812B (1 LED)</td>
+              <td>Data In</td>
+              <td><code>PA1</code></td>
+              <td>Mirrors active mode at half brightness</td>
+            </tr>
+            <tr>
+              <td>OLED Display (<code>I2C1</code>) — <em>Simulator UI</em></td>
+              <td><code>SDA</code></td>
+              <td><code>PC1</code></td>
+              <td>Address <code>0x3C</code>, 400 kHz fast mode (<code>AF_OD</code>)</td>
+            </tr>
+            <tr>
+              <td>OLED Display (<code>I2C1</code>) — <em>Simulator UI</em></td>
+              <td><code>SCL</code></td>
+              <td><code>PC2</code></td>
+              <td>Open-drain alternate function</td>
+            </tr>
+            <tr>
+              <td>Rotary Encoder — <em>Car Signal Simulator</em></td>
+              <td><code>CLK</code> / <code>DT</code> / <code>SW</code></td>
+              <td><code>PD2</code> / <code>PD3</code> / <code>PC3</code></td>
+              <td>Inputs with internal pull-up (<code>SW</code> active-low)</td>
+            </tr>
+            <tr>
+              <td>Buzzer — <em>Relay Tick Simulator</em></td>
+              <td>Signal</td>
+              <td><code>PC4</code></td>
+              <td>Push-pull output (toggle via <code>ENABLE_BUZZER</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note-box">
+          <strong>Free ADC Pins:</strong> <code>PD4</code>, <code>PD5</code>, <code>PD6</code> are free for future sensors (LDR dusk auto-on, current sensing, or conditioned 12 V car tail-light triggers). Do <strong>not</strong> reuse <code>PD1</code> (SWIO programmer).
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Approximate DIY Cost (Car Setup)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Approx. Cost (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CH32V003 Controller Board</td>
+              <td>~₹85</td>
+            </tr>
+            <tr>
+              <td>Waterproof Addressable LED Strip (12V WS2811 / 5V WS2812B)</td>
+              <td>~₹350</td>
+            </tr>
+            <tr>
+              <td>12V-to-5V Buck Regulator + Signal Conditioning Parts</td>
+              <td>~₹115</td>
+            </tr>
+            <tr>
+              <td><strong>Estimated Total</strong></td>
+              <td><strong>~₹550</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUILD, TUNING & CAR WIRING -->
+    <section id="tab-flash" class="tab-panel">
+      <div class="card">
+        <h2>Building & Flashing (PlatformIO + ch32fun)</h2>
+        <p style="color:var(--muted);">Requires PlatformIO and a WCH-Link / <code>minichlink</code>-compatible programmer.</p>
+        <pre><code># Build firmware
+pio run
+
+# Upload to CH32V003
+pio run -t upload</code></pre>
+        <div class="note-box">
+          <code>platformio.ini</code> uses <code>upload_protocol = minichlink</code> because the default <code>wch-link</code> OpenOCD backend can crash with <code>Error 3221225477</code> (<code>0xC0000005</code>) on Windows with WCH-LinkE.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Configuration & Tuning</h2>
+        <ul>
+          <li><strong>SH1106 vs SSD1306 OLED:</strong> In <code>src/sh1106.h</code>, <code>SH1106_COL_OFFSET</code> defaults to <code>2</code>. Set to <code>0</code> for SSD1306 displays.</li>
+          <li><strong>Colors & Brightness:</strong> Adjust <code>RUN_*</code>, <code>IND_*</code>, <code>HAZARD_*</code>, <code>BRAKE_*</code>, and <code>REV_*</code> in <code>src/led.h</code>. Defaults are USB-safe; raise up to <code>255</code> when using a dedicated 5 V automotive buck converter.</li>
+          <li><strong>Strip Length:</strong> Update <code>NUM_LEDS</code> in <code>src/led.h</code> for longer/shorter strips.</li>
+          <li><strong>Buzzer Mute:</strong> Set <code>ENABLE_BUZZER</code> to <code>0</code> in <code>src/main.c</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Automotive Installation Notes</h2>
+        <div class="warn-box">
+          <ul>
+            <li><strong>Power:</strong> Power the WS2812B strips from a properly rated <strong>5 V buck converter</strong> (never USB or the MCU pin) and share a common <code>GND</code> with the CH32V003.</li>
+            <li><strong>12 V Signal Protection:</strong> When tapping real 12 V tail-light signals (Running, Brake, Indicator, Hazard, Reverse), always use proper <strong>voltage dividers / optocouplers + TVS protection</strong> so automotive voltage spikes never reach the CH32V003 pins.</li>
+            <li><strong>Long Data Runs:</strong> Add a fast <strong>3.3 V → 5 V logic level shifter</strong> (such as a <code>74AHCT125</code> buffer) and a <code>330 Ω–470 Ω</code> series resistor on the data line. Do <strong>not</strong> use a standard op-amp—it is too slow for the 800 kHz WS2812B protocol.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Built by <strong>Micromaker Labs</strong> •
+      <a href="https://www.micromakerlabs.com" target="_blank" rel="noopener">micromakerlabs.com</a>
+    </footer>
+  </div>
+
+  <script>
+    const NUM_LEDS = 11;
+    const RUN_FX = ["BREATHE", "KNIGHT", "WAVE", "CENTER"];
+
+    // State matching CH32V003 firmware
+    const state = {
+      ind: 0,       // -1 = LEFT, 0 = OFF, 1 = RIGHT
+      brake: false,
+      reverse: false,
+      hazard: false,
+      runFxIdx: 0,
+      runPhase: 0,
+      runFxTimer: 0,
+      indStep: 0,
+      indLastTick: 0,
+      hazardOn: false,
+      hazardLastTick: 0
+    };
+
+    // Audio Context for PC4 buzzer clicks & relay ticks
+    let audioCtx = null;
+    function beep(freq = 1200, ms = 12, vol = 0.06) {
+      if (!document.getElementById("chk-sound").checked) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = freq;
+      gain.gain.value = vol;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      setTimeout(() => osc.stop(), ms);
+    }
+
+    // Build DOM LED elements & OLED gauge cells
+    const stripLeftEl = document.getElementById("strip-left");
+    const stripRightEl = document.getElementById("strip-right");
+    const oledBarL = document.getElementById("oled-bar-l");
+    const oledBarR = document.getElementById("oled-bar-r");
+    const underEl = document.getElementById("led-under");
+
+    const leftLeds = [], rightLeds = [], oledCellsL = [], oledCellsR = [];
+
+    for (let i = 0; i < NUM_LEDS; i++) {
+      const l = document.createElement("div");
+      l.className = "led";
+      stripLeftEl.appendChild(l);
+      leftLeds.push(l);
+
+      const r = document.createElement("div");
+      r.className = "led";
+      stripRightEl.appendChild(r);
+      rightLeds.push(r);
+
+      const cl = document.createElement("div");
+      cl.className = "oled-cell";
+      oledBarL.appendChild(cl);
+      oledCellsL.push(cl);
+
+      const cr = document.createElement("div");
+      cr.className = "oled-cell";
+      oledBarR.appendChild(cr);
+      oledCellsR.push(cr);
+    }
+
+    // Tab switcher
+    function switchTab(id) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      event.target.classList.add("active");
+    }
+
+    // Controls matching firmware logic
+    function turnEncoder(dir) {
+      beep(1500, 10, 0.05);
+      if (state.hazard) state.hazard = false;
+      if (dir < 0) {
+        state.ind = (state.ind === 1) ? 0 : -1;
+      } else {
+        state.ind = (state.ind === -1) ? 0 : 1;
+      }
+      state.indStep = 0;
+      state.indLastTick = performance.now();
+      updateButtons();
+    }
+
+    function toggleBrake() {
+      beep(1000, 15, 0.05);
+      state.hazard = false;
+      state.brake = !state.brake;
+      if (state.brake) state.reverse = false;
+      updateButtons();
+    }
+
+    function toggleReverse() {
+      beep(1800, 15, 0.05);
+      state.hazard = false;
+      state.reverse = !state.reverse;
+      if (state.reverse) state.brake = false;
+      updateButtons();
+    }
+
+    function toggleHazard() {
+      beep(800, 25, 0.06);
+      state.hazard = !state.hazard;
+      if (state.hazard) {
+        state.brake = false;
+        state.reverse = false;
+        state.ind = 0;
+        state.hazardOn = true;
+        state.hazardLastTick = performance.now();
+      }
+      updateButtons();
+    }
+
+    function resetAll() {
+      state.ind = 0;
+      state.brake = false;
+      state.reverse = false;
+      state.hazard = false;
+      updateButtons();
+    }
+
+    function updateButtons() {
+      document.getElementById("btn-left").className = "ctrl-btn" + (state.ind === -1 ? " active-amber" : "");
+      document.getElementById("btn-right").className = "ctrl-btn" + (state.ind === 1 ? " active-amber" : "");
+      document.getElementById("btn-brake").className = "ctrl-btn" + (state.brake ? " active-red" : "");
+      document.getElementById("btn-reverse").className = "ctrl-btn" + (state.reverse ? " active-white" : "");
+      document.getElementById("btn-hazard").className = "ctrl-btn full" + (state.hazard ? " active-amber" : "");
+    }
+
+    function setLed(el, r, g, b) {
+      if (r === 0 && g === 0 && b === 0) {
+        el.style.backgroundColor = "#1b2230";
+        el.style.boxShadow = "none";
+      } else {
+        el.style.backgroundColor = `rgb(${r},${g},${b})`;
+        el.style.boxShadow = `0 0 12px rgba(${r},${g},${b},0.85)`;
+      }
+    }
+
+    // Main animation loop (~35ms frame step)
+    let lastFrame = performance.now();
+    function loop(now) {
+      const dt = now - lastFrame;
+      if (dt >= 35) {
+        lastFrame = now;
+        state.runPhase = (state.runPhase + 4) % 256;
+        state.runFxTimer += dt;
+        if (state.runFxTimer >= 5000) {
+          state.runFxTimer = 0;
+          state.runFxIdx = (state.runFxIdx + 1) % RUN_FX.length;
+        }
+      }
+
+      // Compute LED buffers
+      const L = Array.from({ length: NUM_LEDS }, () => [0, 0, 0]);
+      const R = Array.from({ length: NUM_LEDS }, () => [0, 0, 0]);
+      let under = [0, 0, 0];
+
+      let title = `RUN: ${RUN_FX[state.runFxIdx]}`;
+      let arrowL = " ", arrowR = " ";
+
+      if (state.hazard) {
+        if (now - state.hazardLastTick >= 350) {
+          state.hazardLastTick = now;
+          state.hazardOn = !state.hazardOn;
+          if (state.hazardOn) beep(650, 8, 0.04);
+        }
+        title = "HAZARD";
+        arrowL = state.hazardOn ? "▲" : " ";
+        arrowR = state.hazardOn ? "▲" : " ";
+        if (state.hazardOn) {
+          for (let i = 0; i < NUM_LEDS; i++) {
+            L[i] = [235, 165, 0];
+            R[i] = [235, 165, 0];
+          }
+          under = [120, 85, 0];
+        }
+      } else if (state.brake || state.reverse || state.ind !== 0) {
+        // Base brake or reverse
+        const baseColor = state.brake ? [230, 20, 20] : (state.reverse ? [235, 240, 250] : [0, 0, 0]);
+        for (let i = 0; i < NUM_LEDS; i++) {
+          L[i] = [...baseColor];
+          R[i] = [...baseColor];
+        }
+        under = baseColor.map(v => Math.round(v * 0.5));
+
+        if (state.brake && state.ind === 0) title = "BRAKE";
+        if (state.reverse && state.ind === 0) title = "REVERSE";
+
+        // Indicator sweep (40ms/LED * 11 = 440ms, 140ms hold, 200ms off = 780ms cycle)
+        if (state.ind !== 0) {
+          const cyclePos = (now - state.indLastTick) % 780;
+          if (cyclePos < 40 && state.indStep !== 1) {
+            state.indStep = 1;
+            beep(720, 8, 0.04);
+          } else if (cyclePos >= 40) {
+            state.indStep = 0;
+          }
+
+          const activeCount = cyclePos < 440 ? Math.floor(cyclePos / 40) + 1 : (cyclePos < 580 ? NUM_LEDS : 0);
+          const target = state.ind === -1 ? L : R;
+          for (let i = 0; i < NUM_LEDS; i++) target[i] = [0, 0, 0];
+
+          for (let k = 0; k < activeCount; k++) {
+            const idx = state.ind === -1 ? (NUM_LEDS - 1 - k) : k;
+            target[idx] = [245, 105, 0];
+          }
+
+          if (!state.brake && !state.reverse) {
+            under = activeCount > 0 ? [125, 55, 0] : [0, 0, 0];
+            title = state.ind === -1 ? "IND LEFT" : "IND RIGHT";
+          } else if (state.brake) {
+            title = state.ind === -1 ? "BRK + LEFT" : "BRK + RIGHT";
+          } else {
+            title = state.ind === -1 ? "REV + LEFT" : "REV + RIGHT";
+          }
+
+          if (state.ind === -1) arrowL = activeCount > 0 ? "◀" : " ";
+          if (state.ind === 1) arrowR = activeCount > 0 ? "▶" : " ";
+        }
+      } else {
+        // RUNNING ambient effects
+        const fx = RUN_FX[state.runFxIdx];
+        const p = (state.runPhase / 256) * Math.PI * 2;
+        for (let i = 0; i < NUM_LEDS; i++) {
+          let level = 0;
+          if (fx === "BREATHE") {
+            level = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(p));
+          } else if (fx === "KNIGHT") {
+            const pos = (0.5 + 0.5 * Math.sin(p)) * (NUM_LEDS - 1);
+            level = Math.max(0, 1 - Math.abs(i - pos) * 0.45);
+          } else if (fx === "WAVE") {
+            level = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(p + i * 0.6));
+          } else {
+            const dist = Math.abs(i - 5);
+            const wave = (0.5 + 0.5 * Math.sin(p)) * 5;
+            level = Math.max(0, 1 - Math.abs(dist - wave) * 0.5);
+          }
+          const c = [Math.round(210 * level), Math.round(125 * level), Math.round(35 * level)];
+          L[i] = c;
+          R[i] = c;
+        }
+        under = [100, 60, 18];
+      }
+
+      // Render LEDs & OLED gauges
+      for (let i = 0; i < NUM_LEDS; i++) {
+        setLed(leftLeds[i], L[i][0], L[i][1], L[i][2]);
+        setLed(rightLeds[i], R[i][0], R[i][1], R[i][2]);
+        oledCellsL[i].classList.toggle("on", (L[i][0] + L[i][1] + L[i][2]) > 80);
+        oledCellsR[i].classList.toggle("on", (R[i][0] + R[i][1] + R[i][2]) > 80);
+      }
+      setLed(underEl, under[0], under[1], under[2]);
+
+      // Update OLED text & pills
+      document.getElementById("oled-title").textContent = title;
+      document.getElementById("status-badge").textContent = title;
+      document.getElementById("oled-arrow-l").textContent = arrowL;
+      document.getElementById("oled-arrow-r").textContent = arrowR;
+
+      const isRun = !state.hazard && !state.brake && !state.reverse && state.ind === 0;
+      document.getElementById("pill-rn").classList.toggle("active", isRun);
+      document.getElementById("pill-in").classList.toggle("active", state.ind !== 0);
+      document.getElementById("pill-hz").classList.toggle("active", state.hazard);
+      document.getElementById("pill-bk").classList.toggle("active", state.brake);
+      document.getElementById("pill-rv").classList.toggle("active", state.reverse);
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
