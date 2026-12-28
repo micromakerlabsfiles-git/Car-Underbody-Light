@@ -1,4 +1,4 @@
-# underbody
+# Car Smart Underbody
 
 Interactive WS2812B **car underbody light controller** with a 128×64 I²C OLED status display (SH1106/SSD1306), rotary encoder input, and buzzer feedback, built for the WCH **CH32V003** (`genericCH32V003F4P6`) using [ch32fun](https://github.com/cnlohr/ch32fun) (`ch32v003fun` framework) and PlatformIO.
 
