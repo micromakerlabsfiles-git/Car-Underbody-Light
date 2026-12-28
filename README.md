@@ -2,7 +2,7 @@
 
 > **Why settle for a boring single-color underbody light when your car's underglow can react to your brake, indicators, hazard, and reverse gear automatically?**
 
-Built by **Micromaker Labs** (featured in **Video #13: Smart Sync Underbody Lights for Cars**), this project turns a tiny, ultra-low-cost **WCH CH32V003** (`genericCH32V003F4P6`) microcontroller into a smart, reactive car underbody lighting controller.
+Built by **Micromaker Labs**, this project turns a tiny, ultra-low-cost **WCH CH32V003** (`genericCH32V003F4P6`) microcontroller into a smart, reactive car underbody lighting controller.
 
 Instead of a static single-color strip, this controller syncs your underglow with real driving actions—sweeping amber in the direction you're turning, flashing bright red when you hit the brakes, pulsing yellow for hazards, and lighting up crisp bright white in reverse so you can actually see potholes and the road behind you at night.
 
